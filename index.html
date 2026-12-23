@@ -22,6 +22,7 @@
       <nav class="nav" id="nav" aria-label="Основная навигация">
         <a href="#services">Услуги</a>
         <a href="#about">О адвокате</a>
+        <a href="#reviews">Отзывы</a>
         <a href="#contacts">Контакты</a>
         <a class="nav-phone" href="tel:+79146465571">+7 914 646-55-71</a>
       </nav>
@@ -145,11 +146,62 @@
       </div>
     </section>
 
+    <!-- Отзывы -->
+    <section class="reviews" id="reviews">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span class="eyebrow-no">03</span> Мнения клиентов</p>
+          <h2>Отзывы</h2>
+          <p class="section-lede">Оставьте отзыв о работе адвоката — он будет опубликован после проверки.</p>
+        </header>
+
+        <div class="reviews-grid">
+          <div class="reviews-list-wrap reveal">
+            <p class="reviews-subtitle">Опубликованные отзывы</p>
+            <div class="reviews-list" id="reviewsList" aria-live="polite">
+              <p class="reviews-empty">Пока отзывов нет. Оставьте первый отзыв — он появится здесь после проверки.</p>
+            </div>
+          </div>
+
+          <div class="review-form-wrap reveal">
+            <p class="form-title">Оставить отзыв</p>
+            <p class="form-note">Отзыв придёт на почту адвоката и&nbsp;будет опубликован после проверки.</p>
+            <form id="reviewForm" class="contact-form" novalidate>
+              <div class="field">
+                <label for="reviewName">Имя</label>
+                <input type="text" id="reviewName" name="reviewName" placeholder="Ваше имя" autocomplete="name">
+                <span class="field-error" id="reviewNameError" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="reviewRating">Оценка</label>
+                <select id="reviewRating" name="reviewRating">
+                  <option value="5">5 — отлично</option>
+                  <option value="4">4 — хорошо</option>
+                  <option value="3">3 — удовлетворительно</option>
+                  <option value="2">2 — плохо</option>
+                  <option value="1">1 — очень плохо</option>
+                </select>
+                <span class="field-error" id="reviewRatingError" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="reviewText">Текст отзыва</label>
+                <textarea id="reviewText" name="reviewText" rows="4" placeholder="Расскажите о вашем опыте"></textarea>
+                <span class="field-error" id="reviewTextError" aria-live="polite"></span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="reviewSubmitBtn">Отправить отзыв</button>
+              <p class="form-success" id="reviewSuccess" role="status" hidden>Спасибо за отзыв! Он появится на сайте после проверки.</p>
+              <p class="form-error" id="reviewError" role="alert" hidden>Не удалось отправить отзыв. Попробуйте ещё раз или напишите на&nbsp;<a href="mailto:aleks_oleg2008@mail.ru">aleks_oleg2008@mail.ru</a>.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Контакты -->
     <section class="contacts" id="contacts">
       <div class="container">
         <header class="section-head reveal">
-          <p class="eyebrow"><span class="eyebrow-no">03</span> Запись</p>
+          <p class="eyebrow"><span class="eyebrow-no">04</span> Запись</p>
           <h2>Контакты</h2>
         </header>
 
