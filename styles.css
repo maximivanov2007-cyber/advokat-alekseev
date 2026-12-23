@@ -35,7 +35,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; color-scheme: dark; }
 
 body {
   margin: 0;
@@ -296,13 +296,14 @@ section { scroll-margin-top: 92px; }
 .ledger-row.is-highlight dd { color: var(--gold-light); }
 
 /* ---------- Секции ---------- */
-.services, .about, .contacts { padding-block: 92px; }
+.services, .about, .reviews, .contacts { padding-block: 92px; }
 .services { background: var(--bg-1); }
 .about {
   background: linear-gradient(180deg, var(--bg-1), var(--bg-0));
   border-top: 1px solid var(--line-soft);
   border-bottom: 1px solid var(--line-soft);
 }
+.reviews { background: var(--bg-0); }
 .contacts { background: var(--bg-1); }
 
 .section-head { max-width: 640px; margin-bottom: 48px; }
@@ -313,6 +314,57 @@ section { scroll-margin-top: 92px; }
   margin-bottom: 14px;
 }
 .section-lede { color: var(--ink-muted); font-size: 16.5px; }
+
+/* ---------- Отзывы ---------- */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.reviews-subtitle {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 18px;
+}
+.reviews-list { display: flex; flex-direction: column; gap: 16px; }
+.reviews-empty {
+  color: var(--ink-muted);
+  font-size: 15.5px;
+  line-height: 1.6;
+  padding: 26px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+}
+.review {
+  padding: 22px 24px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius);
+}
+.review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.review-name { font-weight: 600; color: #fff; }
+.review-date { font-size: 13px; color: var(--ink-dim); }
+.review-stars { color: var(--gold-light); letter-spacing: 0.15em; font-size: 15px; margin-bottom: 8px; }
+.review-text { color: var(--ink-muted); font-size: 15px; }
+.review-form-wrap {
+  padding: 32px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-sm);
+}
 
 /* ---------- Услуги (нумерованный список) ---------- */
 .services-list {
@@ -450,7 +502,8 @@ section { scroll-margin-top: 92px; }
 .field { display: flex; flex-direction: column; gap: 7px; }
 .field label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   font-family: var(--font-body);
   font-size: 15px;
@@ -465,11 +518,14 @@ section { scroll-margin-top: 92px; }
 .field input::placeholder,
 .field textarea::placeholder { color: var(--ink-dim); }
 .field input:focus,
-.field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.field textarea:focus,
+.field select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
 .field.invalid input,
-.field.invalid textarea { border-color: #e05c5c; }
+.field.invalid textarea,
+.field.invalid select { border-color: #e05c5c; }
 .field.invalid input:focus,
-.field.invalid textarea:focus { box-shadow: 0 0 0 3px rgba(224, 92, 92, 0.18); }
+.field.invalid textarea:focus,
+.field.invalid select:focus { box-shadow: 0 0 0 3px rgba(224, 92, 92, 0.18); }
 
 .field-error { font-size: 13px; color: #f08a8a; display: none; }
 .field.invalid .field-error { display: block; }
@@ -606,7 +662,7 @@ section { scroll-margin-top: 92px; }
 
   .hero-inner { grid-template-columns: 1fr; padding-block: 72px 80px; min-height: 0; gap: 44px; }
   .dossier { max-width: 420px; justify-self: start; }
-  .about-grid, .contacts-grid { grid-template-columns: 1fr; gap: 40px; }
+  .about-grid, .reviews-grid, .contacts-grid { grid-template-columns: 1fr; gap: 40px; }
 }
 
 /* Телефон */
@@ -633,5 +689,5 @@ section { scroll-margin-top: 92px; }
   .dossier-facts .ledger-row .dots { display: none; }
   .dossier-facts .ledger-row dd { text-align: left; }
 
-  .contact-form-wrap { padding: 26px 20px; }
+  .contact-form-wrap, .review-form-wrap { padding: 26px 20px; }
 }
