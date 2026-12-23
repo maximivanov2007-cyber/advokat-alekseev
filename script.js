@@ -212,4 +212,155 @@
         setSending(false);
       });
   });
+
+  // ---- Отзывы ----
+  // Опубликованные отзывы. Чтобы добавить отзыв на сайт, впишите объект:
+  // { name: "Имя", rating: 5, date: "2026-12-23", text: "Текст отзыва." }
+  var REVIEWS = [];
+
+  var reviewsList = document.getElementById("reviewsList");
+  function renderReviews() {
+    if (!reviewsList) return;
+    if (!REVIEWS.length) return;
+    reviewsList.innerHTML = "";
+    REVIEWS.forEach(function (r) {
+      var article = document.createElement("article");
+      article.className = "review";
+
+      var head = document.createElement("div");
+      head.className = "review-head";
+
+      var nameEl = document.createElement("span");
+      nameEl.className = "review-name";
+      nameEl.textContent = r.name || "Клиент";
+
+      var dateEl = document.createElement("span");
+      dateEl.className = "review-date";
+      dateEl.textContent = r.date || "";
+
+      head.appendChild(nameEl);
+      head.appendChild(dateEl);
+
+      var rating = parseInt(r.rating, 10);
+      if (!(rating >= 1 && rating <= 5)) rating = 5;
+
+      var stars = document.createElement("div");
+      stars.className = "review-stars";
+      stars.setAttribute("aria-label", "Оценка " + rating + " из 5");
+      stars.textContent = "★★★★★".slice(0, rating) + "☆☆☆☆☆".slice(0, 5 - rating);
+
+      var text = document.createElement("p");
+      text.className = "review-text";
+      text.textContent = r.text || "";
+
+      article.appendChild(head);
+      article.appendChild(stars);
+      article.appendChild(text);
+      reviewsList.appendChild(article);
+    });
+  }
+  renderReviews();
+
+  var reviewForm = document.getElementById("reviewForm");
+  if (reviewForm) {
+    var reviewName = document.getElementById("reviewName");
+    var reviewRating = document.getElementById("reviewRating");
+    var reviewText = document.getElementById("reviewText");
+    var reviewNameError = document.getElementById("reviewNameError");
+    var reviewRatingError = document.getElementById("reviewRatingError");
+    var reviewTextError = document.getElementById("reviewTextError");
+    var reviewSuccess = document.getElementById("reviewSuccess");
+    var reviewError = document.getElementById("reviewError");
+    var reviewSubmitBtn = document.getElementById("reviewSubmitBtn");
+    var reviewSending = false;
+
+    function validateReviewRating(value) {
+      if (["1", "2", "3", "4", "5"].indexOf(value) === -1) return "Выберите оценку.";
+      return "";
+    }
+    function validateReviewText(value) {
+      var v = value.trim();
+      if (!v) return "Напишите текст отзыва.";
+      if (v.length < 15) return "Отзыв должен содержать не менее 15 символов.";
+      return "";
+    }
+
+    [reviewName, reviewText].forEach(function (input, i) {
+      var errorEl = [reviewNameError, reviewTextError][i];
+      var validator = [validateName, validateReviewText][i];
+      input.addEventListener("blur", function () {
+        if (input.value.trim()) validateField(input, errorEl, validator);
+      });
+      input.addEventListener("input", function () {
+        if (input.closest(".field").classList.contains("invalid")) {
+          validateField(input, errorEl, validator);
+        }
+      });
+    });
+    reviewRating.addEventListener("change", function () {
+      validateField(reviewRating, reviewRatingError, validateReviewRating);
+    });
+
+    reviewForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      if (reviewSuccess) reviewSuccess.hidden = true;
+      if (reviewError) reviewError.hidden = true;
+
+      var okName = validateField(reviewName, reviewNameError, validateName);
+      var okRating = validateField(reviewRating, reviewRatingError, validateReviewRating);
+      var okText = validateField(reviewText, reviewTextError, validateReviewText);
+
+      if (!(okName && okRating && okText)) {
+        var firstInvalid = reviewForm.querySelector(".field.invalid input, .field.invalid textarea, .field.invalid select");
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      if (reviewSending) return;
+      reviewSending = true;
+      if (reviewSubmitBtn) {
+        reviewSubmitBtn.disabled = true;
+        reviewSubmitBtn.textContent = "Отправляем…";
+      }
+
+      var payload = {
+        name: reviewName.value.trim(),
+        rating: reviewRating.value,
+        message: reviewText.value.trim(),
+        _subject: "Отзыв с сайта — " + reviewName.value.trim(),
+        _template: "table",
+        _captcha: "false"
+      };
+
+      fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var ok = data && (data.success === true || data.success === "true");
+          if (!ok) throw new Error("FormSubmit error");
+          if (reviewSuccess) reviewSuccess.hidden = false;
+          reviewForm.reset();
+        })
+        .catch(function () {
+          if (reviewError) reviewError.hidden = false;
+        })
+        .then(function () {
+          reviewSending = false;
+          if (reviewSubmitBtn) {
+            reviewSubmitBtn.disabled = false;
+            reviewSubmitBtn.textContent = "Отправить отзыв";
+          }
+        });
+    });
+  }
 })();
