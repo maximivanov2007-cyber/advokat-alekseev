@@ -213,59 +213,99 @@
       });
   });
 
-  // ---- Отзывы ----
-  // Опубликованные отзывы. Чтобы добавить отзыв на сайт, впишите объект:
-  // { name: "Имя", rating: 5, date: "2026-12-23", text: "Текст отзыва." }
-  var REVIEWS = [];
-
+  // ---- Отзывы (Netlify Functions API) ----
+  var REVIEWS_API = "https://alekseev-reviews-api.netlify.app";
   var reviewsList = document.getElementById("reviewsList");
-  function renderReviews() {
+  var reviewsEmptyText = "Пока отзывов нет. Оставьте первый отзыв — он появится здесь.";
+
+  function setReviewsMessage(text) {
     if (!reviewsList) return;
-    if (!REVIEWS.length) return;
     reviewsList.innerHTML = "";
-    REVIEWS.forEach(function (r) {
-      var article = document.createElement("article");
-      article.className = "review";
+    var p = document.createElement("p");
+    p.className = "reviews-empty";
+    p.textContent = text;
+    reviewsList.appendChild(p);
+  }
 
-      var head = document.createElement("div");
-      head.className = "review-head";
+  function formatReviewDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var dd = String(d.getDate()).padStart(2, "0");
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    return dd + "." + mm + "." + d.getFullYear();
+  }
 
-      var nameEl = document.createElement("span");
-      nameEl.className = "review-name";
-      nameEl.textContent = r.name || "Клиент";
+  function buildReviewArticle(r) {
+    var article = document.createElement("article");
+    article.className = "review";
 
-      var dateEl = document.createElement("span");
-      dateEl.className = "review-date";
-      dateEl.textContent = r.date || "";
+    var head = document.createElement("div");
+    head.className = "review-head";
 
-      head.appendChild(nameEl);
-      head.appendChild(dateEl);
+    var nameEl = document.createElement("span");
+    nameEl.className = "review-name";
+    nameEl.textContent = r.name || "Клиент";
 
-      var rating = parseInt(r.rating, 10);
-      if (!(rating >= 1 && rating <= 5)) rating = 5;
+    var dateEl = document.createElement("span");
+    dateEl.className = "review-date";
+    dateEl.textContent = formatReviewDate(r.createdAt);
 
-      var stars = document.createElement("div");
-      stars.className = "review-stars";
-      stars.setAttribute("aria-label", "Оценка " + rating + " из 5");
-      stars.textContent = "★★★★★".slice(0, rating) + "☆☆☆☆☆".slice(0, 5 - rating);
+    head.appendChild(nameEl);
+    head.appendChild(dateEl);
 
-      var text = document.createElement("p");
-      text.className = "review-text";
-      text.textContent = r.text || "";
+    var rating = parseInt(r.rating, 10);
+    if (!(rating >= 1 && rating <= 5)) rating = 5;
 
-      article.appendChild(head);
-      article.appendChild(stars);
-      article.appendChild(text);
-      reviewsList.appendChild(article);
+    var stars = document.createElement("div");
+    stars.className = "review-stars";
+    stars.setAttribute("aria-label", "Оценка " + rating + " из 5");
+    stars.textContent = "★★★★★".slice(0, rating) + "☆☆☆☆☆".slice(0, 5 - rating);
+
+    var text = document.createElement("p");
+    text.className = "review-text";
+    text.textContent = r.text || "";
+
+    article.appendChild(head);
+    article.appendChild(stars);
+    article.appendChild(text);
+    return article;
+  }
+
+  function renderReviews(list) {
+    if (!reviewsList) return;
+    if (!list || !list.length) {
+      setReviewsMessage(reviewsEmptyText);
+      return;
+    }
+    reviewsList.innerHTML = "";
+    list.forEach(function (r) {
+      reviewsList.appendChild(buildReviewArticle(r));
     });
   }
-  renderReviews();
+
+  function loadReviews() {
+    if (!reviewsList) return;
+    fetch(REVIEWS_API + "/api/reviews", { headers: { "Accept": "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        renderReviews(data && Array.isArray(data.reviews) ? data.reviews : []);
+      })
+      .catch(function () {
+        setReviewsMessage("Не удалось загрузить отзывы. Попробуйте обновить страницу позже.");
+      });
+  }
+  loadReviews();
 
   var reviewForm = document.getElementById("reviewForm");
   if (reviewForm) {
     var reviewName = document.getElementById("reviewName");
     var reviewRating = document.getElementById("reviewRating");
     var reviewText = document.getElementById("reviewText");
+    var reviewWebsite = document.getElementById("reviewWebsite");
     var reviewNameError = document.getElementById("reviewNameError");
     var reviewRatingError = document.getElementById("reviewRatingError");
     var reviewTextError = document.getElementById("reviewTextError");
@@ -273,6 +313,7 @@
     var reviewError = document.getElementById("reviewError");
     var reviewSubmitBtn = document.getElementById("reviewSubmitBtn");
     var reviewSending = false;
+    var reviewStartedAt = Date.now();
 
     function validateReviewRating(value) {
       if (["1", "2", "3", "4", "5"].indexOf(value) === -1) return "Выберите оценку.";
@@ -327,13 +368,12 @@
       var payload = {
         name: reviewName.value.trim(),
         rating: reviewRating.value,
-        message: reviewText.value.trim(),
-        _subject: "Отзыв с сайта — " + reviewName.value.trim(),
-        _template: "table",
-        _captcha: "false"
+        text: reviewText.value.trim(),
+        hp: reviewWebsite ? reviewWebsite.value : "",
+        startedAt: reviewStartedAt
       };
 
-      fetch(FORM_ENDPOINT, {
+      fetch(REVIEWS_API + "/api/reviews", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -342,14 +382,21 @@
         body: JSON.stringify(payload)
       })
         .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
+          return res.json().then(function (data) {
+            if (!res.ok || !data || !data.ok) throw new Error("API error");
+            return data;
+          });
         })
         .then(function (data) {
-          var ok = data && (data.success === true || data.success === "true");
-          if (!ok) throw new Error("FormSubmit error");
-          if (reviewSuccess) reviewSuccess.hidden = false;
+          if (reviewSuccess) {
+            reviewSuccess.textContent = data.status === "pending"
+              ? "Спасибо! Отзыв отправлен на проверку — он появится после одобрения."
+              : "Спасибо! Ваш отзыв опубликован.";
+            reviewSuccess.hidden = false;
+          }
           reviewForm.reset();
+          reviewStartedAt = Date.now();
+          loadReviews();
         })
         .catch(function () {
           if (reviewError) reviewError.hidden = false;
