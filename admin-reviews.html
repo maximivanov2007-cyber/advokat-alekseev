@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="dsh-design" content="web">
+  <title>Модерация отзывов — Алексеев О. В.</title>
+  <style>
+    :root {
+      --bg-0: #050b15; --bg-1: #081320; --bg-2: #0b1a2c; --bg-3: #10233a;
+      --gold: #c9a227; --gold-light: #e3c56a; --ink: #eef2f8; --ink-muted: #a9b7cc; --ink-dim: #75839a;
+      --line-soft: rgba(255,255,255,.09); --line: rgba(201,162,39,.34);
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body { margin: 0; background: var(--bg-1); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 36px 20px 64px; }
+    .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-light); }
+    h1 { margin: 0 0 8px; font-family: Georgia, serif; font-weight: 500; font-size: clamp(26px, 5vw, 36px); }
+    .sub { margin: 0 0 26px; color: var(--ink-muted); font-size: 14px; max-width: 65ch; }
+    .card { background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 6px; padding: 20px; }
+    label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 7px; }
+    .row { display: flex; gap: 10px; }
+    input[type="password"], input[type="text"] { flex: 1; min-width: 0; background: var(--bg-1); color: var(--ink); border: 1px solid rgba(255,255,255,.16); border-radius: 4px; padding: 11px 13px; font: inherit; }
+    input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,162,39,.14); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 4px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-gold { background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: #12203a; }
+    .btn-ghost { background: transparent; color: var(--gold-light); border-color: var(--line); }
+    .btn-danger { background: transparent; color: #ff9d9d; border-color: rgba(224,92,92,.5); }
+    .btn-sm { padding: 7px 12px; font-size: 13px; }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .hint { margin: 12px 0 0; font-size: 13px; color: #f08a8a; min-height: 18px; }
+    .tabs { display: flex; gap: 8px; margin: 22px 0 14px; flex-wrap: wrap; }
+    .tab { background: var(--bg-2); border: 1px solid var(--line-soft); color: var(--ink-muted); border-radius: 4px; padding: 9px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+    .tab.active { color: #12203a; background: linear-gradient(180deg, var(--gold-light), var(--gold)); border-color: transparent; font-weight: 600; }
+    .tab span { opacity: .75; margin-left: 4px; }
+    .statusline { min-height: 20px; color: var(--ink-dim); font-size: 13px; margin: 0 0 12px; }
+    .list { display: flex; flex-direction: column; gap: 14px; }
+    .review { background: var(--bg-2); border: 1px solid var(--line-soft); border-left: 3px solid var(--gold); border-radius: 4px; padding: 16px 18px; }
+    .review-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; margin-bottom: 4px; }
+    .review-name { font-weight: 600; color: #fff; }
+    .review-date { color: var(--ink-dim); font-size: 13px; }
+    .review-stars { color: var(--gold-light); letter-spacing: .12em; margin-bottom: 6px; }
+    .review-text { margin: 0 0 10px; color: var(--ink-muted); white-space: pre-wrap; }
+    .reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .reason { font-size: 12px; color: #ffd8a8; background: rgba(201,162,39,.12); border: 1px solid rgba(201,162,39,.35); border-radius: 3px; padding: 2px 8px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .empty { color: var(--ink-muted); padding: 24px; border: 1px dashed var(--line); border-radius: 4px; text-align: center; }
+    .foot { margin-top: 26px; font-size: 13px; color: var(--ink-dim); }
+    .foot a { color: var(--gold-light); }
+    @media (max-width: 560px) { .row { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Служебная страница</p>
+      <h1>Модерация отзывов</h1>
+      <p class="sub">Отзывы, не прошедшие автоматическую проверку. Одобренные здесь сразу появятся на сайте. Страница не входит в меню и не индексируется.</p>
+    </header>
+
+    <section class="card" id="authBox">
+      <label for="keyInput">Ключ модератора</label>
+      <div class="row">
+        <input type="password" id="keyInput" autocomplete="off" placeholder="Вставьте ключ доступа">
+        <button class="btn btn-gold" id="loginBtn" type="button">Войти</button>
+      </div>
+      <p class="hint" id="authHint"></p>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="tabs">
+        <button class="tab active" data-status="pending" type="button">На проверке <span id="countPending">0</span></button>
+        <button class="tab" data-status="published" type="button">Опубликованные <span id="countPublished">0</span></button>
+      </div>
+      <p class="statusline" id="statusLine"></p>
+      <div class="list" id="list"></div>
+      <p class="foot"><a href="/">← На сайт</a> · <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button" style="margin-left:8px;">Выйти</button></p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      var API = "https://alekseev-reviews-api.netlify.app";
+      var KEY_STORAGE = "alekseev_reviews_admin_key";
+      var REASON_LABELS = {
+        link: "ссылка / реклама",
+        contact: "контактные данные",
+        stopword: "нецензурная лексика",
+        duplicate: "дубликат",
+        few_letters: "мало букв",
+        caps: "много заглавных",
+        exclamations: "много восклицаний"
+      };
+
+      var key = localStorage.getItem(KEY_STORAGE) || "";
+      var currentStatus = "pending";
+      var pendingList = [];
+      var publishedList = [];
+      var busy = false;
+
+      var authBox = document.getElementById("authBox");
+      var panel = document.getElementById("panel");
+      var keyInput = document.getElementById("keyInput");
+      var authHint = document.getElementById("authHint");
+      var listEl = document.getElementById("list");
+      var statusLine = document.getElementById("statusLine");
+      var countPending = document.getElementById("countPending");
+      var countPublished = document.getElementById("countPublished");
+
+      function api(path, options) {
+        options = options || {};
+        var headers = { "Accept": "application/json" };
+        if (key) headers["Authorization"] = "Bearer " + key;
+        if (options.body) headers["Content-Type"] = "application/json";
+        return fetch(API + path, {
+          method: options.method || "GET",
+          headers: headers,
+          body: options.body ? JSON.stringify(options.body) : undefined
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            return { ok: res.ok, status: res.status, data: data };
+          });
+        });
+      }
+
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        var dd = String(d.getDate()).padStart(2, "0");
+        var mm = String(d.getMonth() + 1).padStart(2, "0");
+        return dd + "." + mm + "." + d.getFullYear() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      function showAuth(message) {
+        authBox.hidden = false;
+        panel.hidden = true;
+        authHint.textContent = message || "";
+      }
+
+      function showPanel() {
+        authBox.hidden = true;
+        panel.hidden = false;
+      }
+
+      function renderReviews() {
+        var list = currentStatus === "pending" ? pendingList : publishedList;
+        listEl.innerHTML = "";
+        if (!list.length) {
+          listEl.appendChild(el("div", "empty", currentStatus === "pending" ? "Отзывов на проверке нет." : "Опубликованных отзывов пока нет."));
+          return;
+        }
+        list.forEach(function (r) {
+          var card = el("article", "review");
+
+          var head = el("div", "review-head");
+          head.appendChild(el("span", "review-name", r.name || "Клиент"));
+          head.appendChild(el("span", "review-date", formatDate(r.createdAt)));
+          card.appendChild(head);
+
+          var rating = parseInt(r.rating, 10);
+          if (!(rating >= 1 && rating <= 5)) rating = 5;
+          var stars = el("div", "review-stars", "★★★★★".slice(0, rating) + "☆☆☆☆☆".slice(0, 5 - rating));
+          stars.setAttribute("aria-label", "Оценка " + rating + " из 5");
+          card.appendChild(stars);
+
+          card.appendChild(el("p", "review-text", r.text || ""));
+
+          if (r.reasons) {
+            var reasons = el("div", "reasons");
+            r.reasons.split(",").forEach(function (code) {
+              if (!code) return;
+              reasons.appendChild(el("span", "reason", REASON_LABELS[code] || code));
+            });
+            card.appendChild(reasons);
+          }
+
+          var actions = el("div", "actions");
+          if (currentStatus === "pending") {
+            var approveBtn = el("button", "btn btn-gold btn-sm", "Опубликовать");
+            approveBtn.type = "button";
+            approveBtn.addEventListener("click", function () { moderate(r.id, "approve", approveBtn); });
+            actions.appendChild(approveBtn);
+          }
+          var deleteBtn = el("button", "btn btn-danger btn-sm", "Удалить");
+          deleteBtn.type = "button";
+          deleteBtn.addEventListener("click", function () {
+            if (window.confirm("Удалить отзыв «" + (r.name || "Клиент") + "» безвозвратно?")) moderate(r.id, "delete", deleteBtn);
+          });
+          actions.appendChild(deleteBtn);
+          card.appendChild(actions);
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function refresh() {
+        if (!key) { showAuth(""); return; }
+        statusLine.textContent = "Загружаем…";
+        Promise.all([
+          api("/api/admin/reviews?status=pending"),
+          api("/api/admin/reviews?status=published")
+        ]).then(function (arr) {
+          if (arr[0].status === 401 || arr[1].status === 401) {
+            showAuth("Неверный ключ доступа.");
+            statusLine.textContent = "";
+            return;
+          }
+          if (!arr[0].ok || !arr[1].ok) throw new Error("load failed");
+          pendingList = arr[0].data.reviews || [];
+          publishedList = arr[1].data.reviews || [];
+          countPending.textContent = pendingList.length;
+          countPublished.textContent = publishedList.length;
+          statusLine.textContent = "";
+          showPanel();
+          renderReviews();
+        }).catch(function () {
+          statusLine.textContent = "Не удалось загрузить данные. Попробуйте обновить страницу.";
+          showPanel();
+        });
+      }
+
+      function moderate(id, action, btn) {
+        if (busy) return;
+        busy = true;
+        if (btn) btn.disabled = true;
+        api("/api/admin/moderate", { method: "POST", body: { id: id, action: action } })
+          .then(function (r) {
+            if (r.status === 401) { showAuth("Неверный ключ доступа."); return; }
+            if (!r.ok || !r.data || !r.data.ok) throw new Error("moderate failed");
+            refresh();
+          })
+          .catch(function () {
+            statusLine.textContent = "Не удалось выполнить действие. Попробуйте ещё раз.";
+          })
+          .then(function () {
+            busy = false;
+            if (btn) btn.disabled = false;
+          });
+      }
+
+      document.getElementById("loginBtn").addEventListener("click", function () {
+        key = keyInput.value.trim();
+        if (!key) { authHint.textContent = "Введите ключ."; return; }
+        localStorage.setItem(KEY_STORAGE, key);
+        authHint.textContent = "";
+        refresh();
+      });
+      keyInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") document.getElementById("loginBtn").click();
+      });
+      document.getElementById("logoutBtn").addEventListener("click", function () {
+        key = "";
+        localStorage.removeItem(KEY_STORAGE);
+        keyInput.value = "";
+        showAuth("");
+      });
+      document.querySelectorAll(".tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          currentStatus = tab.getAttribute("data-status");
+          document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t === tab); });
+          renderReviews();
+        });
+      });
+
+      if (key) { refresh(); } else { showAuth(""); }
+    })();
+  </script>
+</body>
+</html>
