@@ -157,20 +157,20 @@
         <header class="section-head reveal">
           <p class="eyebrow"><span class="eyebrow-no">03</span> Мнения клиентов</p>
           <h2>Отзывы</h2>
-          <p class="section-lede">Оставьте отзыв о работе адвоката — он будет опубликован после проверки.</p>
+          <p class="section-lede">Оставьте отзыв о работе адвоката — он появится на сайте после проверки.</p>
         </header>
 
         <div class="reviews-grid">
           <div class="reviews-list-wrap reveal">
             <p class="reviews-subtitle">Опубликованные отзывы</p>
             <div class="reviews-list" id="reviewsList" aria-live="polite">
-              <p class="reviews-empty">Пока отзывов нет. Оставьте первый отзыв — он появится здесь после проверки.</p>
+              <p class="reviews-empty">Пока отзывов нет. Оставьте первый отзыв — он появится здесь.</p>
             </div>
           </div>
 
           <div class="review-form-wrap reveal">
             <p class="form-title">Оставить отзыв</p>
-            <p class="form-note">Отзыв придёт на почту адвоката и&nbsp;будет опубликован после проверки.</p>
+            <p class="form-note">Отзыв проходит автоматическую проверку и&nbsp;публикуется на сайте. Спорные отзывы отправляются на&nbsp;проверку адвокату.</p>
             <form id="reviewForm" class="contact-form" novalidate>
               <div class="field">
                 <label for="reviewName">Имя</label>
@@ -193,8 +193,12 @@
                 <textarea id="reviewText" name="reviewText" rows="4" placeholder="Расскажите о вашем опыте"></textarea>
                 <span class="field-error" id="reviewTextError" aria-live="polite"></span>
               </div>
+              <div class="hp-field" aria-hidden="true">
+                <label for="reviewWebsite">Не заполняйте это поле</label>
+                <input type="text" id="reviewWebsite" name="website" tabindex="-1" autocomplete="off">
+              </div>
               <button type="submit" class="btn btn-primary btn-block" id="reviewSubmitBtn">Отправить отзыв</button>
-              <p class="form-success" id="reviewSuccess" role="status" hidden>Спасибо за отзыв! Он появится на сайте после проверки.</p>
+              <p class="form-success" id="reviewSuccess" role="status" hidden>Спасибо! Ваш отзыв опубликован.</p>
               <p class="form-error" id="reviewError" role="alert" hidden>Не удалось отправить отзыв. Попробуйте ещё раз или напишите на&nbsp;<a href="mailto:aleks_oleg2008@mail.ru">aleks_oleg2008@mail.ru</a>.</p>
             </form>
           </div>
