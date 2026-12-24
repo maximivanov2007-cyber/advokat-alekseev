@@ -440,7 +440,7 @@ section { scroll-margin-top: 92px; }
 .about-bio > p { max-width: 65ch; }
 .about-bio p { color: var(--ink-muted); margin-bottom: 16px; }
 
-.aid-note {
+.honor-note {
   display: flex;
   gap: 14px;
   align-items: flex-start;
@@ -449,15 +449,15 @@ section { scroll-margin-top: 92px; }
   background: var(--gold-soft);
   border-left: 3px solid var(--gold);
 }
-.aid-mark {
+.honor-mark {
   flex: none;
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.1;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
   color: var(--gold-light);
 }
-.aid-note p { color: var(--ink); margin: 0; }
-.aid-note strong { color: var(--gold-light); font-weight: 600; }
+.honor-note p { color: var(--ink); margin: 0; }
+.honor-note strong { color: var(--gold-light); font-weight: 600; }
 
 .dossier-facts {
   margin: 0;
@@ -687,7 +687,7 @@ section { scroll-margin-top: 92px; }
   .dossier-facts .ledger-row { flex-wrap: wrap; gap: 4px 10px; }
   .dossier-facts .ledger-row dt { flex: 0 0 100%; }
   .dossier-facts .ledger-row .dots { display: none; }
-  .dossier-facts .ledger-row dd { text-align: left; }
+  .dossier-facts .ledger-row dd { text-align: left; flex: 1 1 100%; min-width: 0; }
 
   .contact-form-wrap, .review-form-wrap { padding: 26px 20px; }
 }
