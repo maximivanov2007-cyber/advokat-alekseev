@@ -515,6 +515,9 @@ section { scroll-margin-top: 92px; }
   transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
 }
 .field textarea { resize: vertical; min-height: 112px; }
+.hp-field {
+  display: none;
+}
 .field input::placeholder,
 .field textarea::placeholder { color: var(--ink-dim); }
 .field input:focus,
